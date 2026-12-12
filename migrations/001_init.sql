@@ -1,0 +1,8 @@
+CREATE TABLE users (id BIGSERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'student');
+CREATE TABLE courses (id BIGSERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL, cover_image TEXT NOT NULL DEFAULT '', price NUMERIC(10,2) NOT NULL DEFAULT 0, is_free BOOLEAN NOT NULL DEFAULT false);
+CREATE TABLE lessons (id BIGSERIAL PRIMARY KEY, course_id BIGINT NOT NULL REFERENCES courses(id) ON DELETE CASCADE, title TEXT NOT NULL, video_url TEXT NOT NULL DEFAULT '', text_content TEXT NOT NULL DEFAULT '', sort_order INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE user_progress (id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id), lesson_id BIGINT NOT NULL REFERENCES lessons(id), is_completed BOOLEAN NOT NULL DEFAULT false, completed_at TIMESTAMPTZ, UNIQUE(user_id, lesson_id));
+CREATE TABLE masters (id BIGSERIAL PRIMARY KEY, user_id BIGINT REFERENCES users(id), bio TEXT NOT NULL DEFAULT '', workshop_address TEXT NOT NULL, yandex_map_coords TEXT NOT NULL DEFAULT '');
+CREATE TABLE offline_events (id BIGSERIAL PRIMARY KEY, master_id BIGINT REFERENCES masters(id), title TEXT NOT NULL, date_time TIMESTAMPTZ NOT NULL, max_participants INTEGER NOT NULL CHECK(max_participants > 0), current_bookings INTEGER NOT NULL DEFAULT 0, region TEXT NOT NULL DEFAULT 'Сибирь');
+CREATE TABLE bookings (id BIGSERIAL PRIMARY KEY, user_id BIGINT REFERENCES users(id), event_id BIGINT NOT NULL REFERENCES offline_events(id), status TEXT NOT NULL DEFAULT 'confirmed', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX lessons_course_order ON lessons(course_id, sort_order);
